@@ -7,9 +7,11 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +29,8 @@ import com.example.ui.theme.TharionTypeTokens
 
 /**
  * High-contrast pill primary button inspired by the reference visual hierarchy:
- * crisp pure white surface with deep obsidian typography and restrained press feedback.
+ * crisp pure white surface with deep obsidian typography, restrained press feedback,
+ * and an integrated loading state to prevent duplicate submissions.
  */
 @Composable
 fun TharionPrimaryButton(
@@ -36,25 +39,27 @@ fun TharionPrimaryButton(
     testTag: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isLoading: Boolean = false,
 ) {
+    val isInteractive = enabled && !isLoading
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (isPressed && enabled) 0.985f else 1f,
+        targetValue = if (isPressed && isInteractive) 0.985f else 1f,
         animationSpec = tween(durationMillis = 120, easing = MotionTokens.EaseOutQuint),
         label = "cta_press_scale",
     )
 
     Button(
         onClick = onClick,
-        enabled = enabled,
+        enabled = isInteractive,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(
             containerColor = TharionCtaBackground,
             contentColor = TharionCtaContent,
-            disabledContainerColor = TharionCtaDisabledBg,
-            disabledContentColor = TharionCtaDisabledContent,
+            disabledContainerColor = if (isLoading) TharionCtaBackground.copy(alpha = 0.88f) else TharionCtaDisabledBg,
+            disabledContentColor = if (isLoading) TharionCtaContent else TharionCtaDisabledContent,
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 0.dp,
@@ -73,9 +78,17 @@ fun TharionPrimaryButton(
             }
             .testTag(testTag),
     ) {
-        Text(
-            text = text,
-            style = TharionTypeTokens.ButtonLabel,
-        )
+        if (isLoading) {
+            CircularProgressIndicator(
+                color = TharionCtaContent,
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(20.dp),
+            )
+        } else {
+            Text(
+                text = text,
+                style = TharionTypeTokens.ButtonLabel,
+            )
+        }
     }
 }

@@ -16,9 +16,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.auth.FirebaseAuthRepository
 import com.example.state.AppDestination
 import com.example.state.TharionFlowViewModel
 import com.example.ui.motion.MotionTokens
@@ -26,6 +29,7 @@ import com.example.ui.motion.rememberPrefersReducedMotion
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.InitialBlackScreen
 import com.example.ui.screens.SplashScreen
+import com.example.ui.screens.VerifyEmailScreen
 import com.example.ui.theme.TharionBlack
 import com.example.ui.theme.TharionTheme
 
@@ -45,9 +49,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun TharionApp(
-    viewModel: TharionFlowViewModel = viewModel(),
-) {
+private fun TharionApp() {
+    val context = LocalContext.current
+    val authRepository = remember(context.applicationContext) {
+        FirebaseAuthRepository(context.applicationContext)
+    }
+    val factory = remember(authRepository) {
+        TharionFlowViewModel.factory(authRepository)
+    }
+    val viewModel: TharionFlowViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val prefersReducedMotion = rememberPrefersReducedMotion()
 
@@ -105,9 +115,13 @@ private fun TharionApp(
             )
 
             AppDestination.Auth -> AuthScreen(
+                mode = uiState.authMode,
                 step = uiState.authStep,
                 form = uiState.form,
                 errors = uiState.errors,
+                isLoading = uiState.isLoading,
+                banner = uiState.banner,
+                onSwitchMode = viewModel::onSwitchAuthMode,
                 onFullNameChanged = viewModel::onFullNameChanged,
                 onMobileNumberChanged = viewModel::onMobileNumberChanged,
                 onEmailChanged = viewModel::onEmailChanged,
@@ -115,7 +129,19 @@ private fun TharionApp(
                 onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
                 onContinueFromIdentity = viewModel::onContinueFromIdentity,
                 onBackToIdentity = viewModel::onBackToIdentity,
-                onSubmitPassword = viewModel::onSubmitPassword,
+                onSubmitRegistration = viewModel::onSubmitRegistration,
+                onSubmitLogin = viewModel::onSubmitLogin,
+                onSubmitPasswordReset = viewModel::onSubmitPasswordReset,
+            )
+
+            AppDestination.VerifyEmail -> VerifyEmailScreen(
+                email = uiState.currentUser?.email.orEmpty(),
+                isLoading = uiState.isLoading,
+                banner = uiState.banner,
+                resendCooldownSeconds = uiState.resendCooldownSeconds,
+                onRefreshVerification = viewModel::onRefreshVerificationStatus,
+                onResendVerificationEmail = viewModel::onResendVerificationEmail,
+                onSignOut = viewModel::onSignOut,
             )
 
             AppDestination.InitialBlack -> InitialBlackScreen()

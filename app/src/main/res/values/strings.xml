@@ -4,7 +4,7 @@
     <string name="splash_footer">Powered By Fx inti world</string>
     <string name="cd_tharion_logo">THARION.AI logo</string>
 
-    <!-- Auth Step 1 -->
+    <!-- Registration Step 1 -->
     <string name="auth_step_identity_title">Create your access</string>
     <string name="auth_step_identity_subtitle">Enter your details to continue to THARION.AI.</string>
     <string name="label_full_name">Full Name</string>
@@ -14,17 +14,42 @@
     <string name="label_email_address">Email Address</string>
     <string name="placeholder_email_address">you@domain.com</string>
     <string name="action_continue">Continue</string>
+    <string name="auth_switch_to_login_prefix">Already have an account?</string>
+    <string name="auth_switch_to_login_action">Sign in</string>
 
-    <!-- Auth Step 2 -->
+    <!-- Registration Step 2 -->
     <string name="auth_step_password_title">Set your password</string>
-    <string name="auth_step_password_subtitle">Create a secure password for your session.</string>
+    <string name="auth_step_password_subtitle">Create a secure password for your account.</string>
     <string name="label_password">Password</string>
     <string name="placeholder_password">Enter password</string>
-    <string name="action_enter_app">Enter THARION.AI</string>
+    <string name="action_create_account">Create Account</string>
     <string name="cd_navigate_back">Back to previous step</string>
     <string name="cd_show_password">Show password</string>
     <string name="cd_hide_password">Hide password</string>
-    <string name="auth_prototype_notice">Frontend prototype only. Details are not transmitted or stored.</string>
+
+    <!-- Login -->
+    <string name="auth_login_title">Welcome back</string>
+    <string name="auth_login_subtitle">Sign in to access your THARION.AI account.</string>
+    <string name="action_sign_in">Sign In</string>
+    <string name="action_forgot_password">Forgot password?</string>
+    <string name="auth_switch_to_register_prefix">New to THARION.AI?</string>
+    <string name="auth_switch_to_register_action">Create access</string>
+
+    <!-- Password Reset -->
+    <string name="auth_reset_title">Reset password</string>
+    <string name="auth_reset_subtitle">Enter your email address and we will send a password reset link if an account exists.</string>
+    <string name="action_send_reset_link">Send Reset Link</string>
+    <string name="action_back_to_sign_in">Back to sign in</string>
+
+    <!-- Verification Pending -->
+    <string name="verify_email_title">Verify your email</string>
+    <string name="verify_email_subtitle">We sent a verification link to your email address. Open the link to verify your account, then return here to continue.</string>
+    <string name="verify_email_spam_hint">If you do not see the email, check your spam or junk folder.</string>
+    <string name="action_check_verification">I\'ve verified my email</string>
+    <string name="action_resend_verification">Resend verification email</string>
+    <string name="action_resend_cooldown">Resend available in %1$ds</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="cd_verify_email_icon">Email verification pending</string>
 
     <!-- Password rules -->
     <string name="rule_min_length">8+ characters</string>
@@ -34,15 +59,33 @@
     <!-- Step indicators -->
     <string name="cd_step_indicator">Step %1$d of %2$d</string>
 
-    <!-- Validation errors -->
+    <!-- Field validation errors -->
     <string name="error_full_name_required">Enter your full name.</string>
     <string name="error_full_name_short">Name must be at least 2 characters.</string>
     <string name="error_mobile_required">Enter your mobile number.</string>
     <string name="error_mobile_invalid">Enter a valid mobile number (7–15 digits).</string>
     <string name="error_email_required">Enter your email address.</string>
     <string name="error_email_invalid">Enter a valid email address.</string>
-    <string name="error_password_required">Enter a password.</string>
+    <string name="error_password_required">Enter your password.</string>
     <string name="error_password_min_length">Use at least 8 characters.</string>
     <string name="error_password_letter">Include at least one letter.</string>
     <string name="error_password_number">Include at least one number.</string>
+
+    <!-- Auth status banners -->
+    <string name="banner_verification_sent">Verification email sent. Check your inbox to continue.</string>
+    <string name="banner_verification_not_confirmed">Your email is not verified yet. Open the link in your email, then try again.</string>
+    <string name="banner_reset_sent">If an account exists for that email, a password reset link has been sent.</string>
+
+    <!-- Firebase error messages -->
+    <string name="error_auth_invalid_credentials">Invalid email or password. Please check your details and try again.</string>
+    <string name="error_auth_email_in_use">Unable to create an account with this email address. Try signing in or resetting your password.</string>
+    <string name="error_auth_weak_password">Please choose a stronger password (at least 8 characters with letters and numbers).</string>
+    <string name="error_auth_invalid_email">Please enter a valid email address.</string>
+    <string name="error_auth_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
+    <string name="error_auth_network">Network error. Check your internet connection and try again.</string>
+    <string name="error_auth_user_disabled">This account has been disabled. Contact support for assistance.</string>
+    <string name="error_auth_operation_not_allowed">Email/password sign-in is not currently enabled for this app.</string>
+    <string name="error_auth_not_configured">Firebase is not configured in this build yet. Add google-services.json to the app directory and rebuild.</string>
+    <string name="error_auth_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="error_auth_unknown">Something went wrong while contacting authentication services. Please try again.</string>
 </resources>

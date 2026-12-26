@@ -4,10 +4,14 @@ import android.graphics.RenderEffect as PlatformRenderEffect
 import android.graphics.Shader
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,8 +70,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.state.AuthBannerMessage
 import com.example.state.AuthFieldErrors
 import com.example.state.AuthFormState
+import com.example.state.AuthMode
 import com.example.state.AuthStep
 import com.example.state.AuthValidator
 import com.example.state.EmailError
@@ -75,6 +83,7 @@ import com.example.state.PasswordError
 import com.example.state.PasswordRuleStatus
 import com.example.ui.components.TharionLogoMark
 import com.example.ui.components.TharionPrimaryButton
+import com.example.ui.components.TharionStatusBanner
 import com.example.ui.components.TharionTextField
 import com.example.ui.motion.MotionTokens
 import com.example.ui.motion.rememberPrefersReducedMotion
@@ -93,19 +102,19 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Screen Two — Progressive two-step THARION.AI account access experience.
- *
- * Uses a single synchronized transition progress (0f = Identity, 1f = Password) so both
- * panels glide cleanly along the horizontal axis with restrained directional motion blur
- * on supported Android versions (API 31+) while respecting reduced-motion settings.
- *
- * Prototype limitation: Pure frontend UI — no data is transmitted or persisted.
+ * Screen Two — THARION.AI authentication experience preserving the exact original
+ * two-step progressive registration flow while adding Email/Password sign-in and
+ * password reset in the same obsidian visual language.
  */
 @Composable
 fun AuthScreen(
+    mode: AuthMode,
     step: AuthStep,
     form: AuthFormState,
     errors: AuthFieldErrors,
+    isLoading: Boolean,
+    banner: AuthBannerMessage?,
+    onSwitchMode: (AuthMode) -> Unit,
     onFullNameChanged: (String) -> Unit,
     onMobileNumberChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
@@ -113,7 +122,9 @@ fun AuthScreen(
     onTogglePasswordVisibility: () -> Unit,
     onContinueFromIdentity: () -> Unit,
     onBackToIdentity: () -> Unit,
-    onSubmitPassword: () -> Unit,
+    onSubmitRegistration: () -> Unit,
+    onSubmitLogin: () -> Unit,
+    onSubmitPasswordReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val prefersReducedMotion = rememberPrefersReducedMotion()
@@ -121,47 +132,30 @@ fun AuthScreen(
     val density = LocalDensity.current
     val scrollState = rememberScrollState()
 
-    // Ensure system back returns cleanly from Password -> Identity preserving entered values.
-    BackHandler(enabled = step == AuthStep.PASSWORD) {
-        focusManager.clearFocus()
-        onBackToIdentity()
-    }
-
-    val transitionProgress = remember { Animatable(if (step == AuthStep.PASSWORD) 1f else 0f) }
-
-    LaunchedEffect(step, prefersReducedMotion) {
-        val target = if (step == AuthStep.PASSWORD) 1f else 0f
-        if (prefersReducedMotion) {
-            transitionProgress.snapTo(target)
-        } else {
-            val duration = if (target > transitionProgress.value) {
-                MotionTokens.AUTH_STEP_ENTER_MS
-            } else {
-                MotionTokens.AUTH_STEP_EXIT_MS
+    val backAction: (() -> Unit)? = when {
+        mode == AuthMode.REGISTER && step == AuthStep.PASSWORD -> {
+            {
+                focusManager.clearFocus()
+                onBackToIdentity()
             }
-            transitionProgress.animateTo(
-                targetValue = target,
-                animationSpec = tween(
-                    durationMillis = duration,
-                    easing = MotionTokens.EaseOutQuint,
-                ),
-            )
         }
+        mode == AuthMode.RESET_PASSWORD -> {
+            {
+                focusManager.clearFocus()
+                onSwitchMode(AuthMode.LOGIN)
+            }
+        }
+        else -> null
     }
 
-    // Subtle reset of scroll position when stepping between forms on compact viewports.
-    LaunchedEffect(step) {
+    BackHandler(enabled = backAction != null && !isLoading) {
+        backAction?.invoke()
+    }
+
+    LaunchedEffect(mode, step) {
         if (scrollState.value > 0) {
             scrollState.animateScrollTo(0)
         }
-    }
-
-    val progress = transitionProgress.value
-    val maxBlurPx = with(density) { MotionTokens.AUTH_STEP_MAX_BLUR_DP.dp.toPx() }
-    val directionalBlurPx = if (prefersReducedMotion) {
-        0f
-    } else {
-        (sin(progress.coerceIn(0f, 1f) * PI).toFloat()) * maxBlurPx
     }
 
     Box(
@@ -169,7 +163,6 @@ fun AuthScreen(
             .fillMaxSize()
             .background(TharionBlack)
             .drawBehind {
-                // Restrained top atmospheric vignette inspired by editorial dark reference
                 drawRect(
                     brush = Brush.radialGradient(
                         colors = listOf(TharionAtmosphereTop, Color.Transparent),
@@ -207,94 +200,97 @@ fun AuthScreen(
                 val travelDistancePx = containerWidthPx * 0.30f
 
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // Persistent brand header across both steps
                     AuthHeader(
-                        currentStep = step,
-                        onBack = if (step == AuthStep.PASSWORD) {
-                            {
-                                focusManager.clearFocus()
-                                onBackToIdentity()
-                            }
-                        } else {
-                            null
-                        },
+                        onBack = if (!isLoading) backAction else null,
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    // Two-segment precision progress bar
-                    StepProgressTrack(
-                        currentStep = step,
-                        prefersReducedMotion = prefersReducedMotion,
-                    )
-
-                    Spacer(modifier = Modifier.height(36.dp))
-
-                    // Synchronized horizontal step container
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        val showIdentity = progress < 0.999f
-                        val showPassword = progress > 0.001f
-
-                        if (showIdentity) {
-                            val identityAlpha = (1f - progress * 1.15f).coerceIn(0f, 1f)
-                            IdentityStepPanel(
+                    AnimatedContent(
+                        targetState = mode,
+                        transitionSpec = {
+                            if (prefersReducedMotion) {
+                                fadeIn(tween(150)) togetherWith fadeOut(tween(120))
+                            } else {
+                                fadeIn(
+                                    tween(
+                                        durationMillis = MotionTokens.SCREEN_TRANSITION_ENTER_MS / 2,
+                                        easing = MotionTokens.EaseOutQuint,
+                                    ),
+                                ) togetherWith fadeOut(
+                                    tween(
+                                        durationMillis = MotionTokens.SCREEN_TRANSITION_EXIT_MS / 2,
+                                        easing = MotionTokens.EaseInOutRefined,
+                                    ),
+                                )
+                            }
+                        },
+                        label = "auth_mode_transition",
+                    ) { activeMode ->
+                        when (activeMode) {
+                            AuthMode.REGISTER -> RegisterModeContent(
+                                step = step,
                                 form = form,
                                 errors = errors,
+                                isLoading = isLoading,
+                                banner = banner,
+                                prefersReducedMotion = prefersReducedMotion,
+                                travelDistancePx = travelDistancePx,
                                 onFullNameChanged = onFullNameChanged,
                                 onMobileNumberChanged = onMobileNumberChanged,
                                 onEmailChanged = onEmailChanged,
-                                onContinue = {
+                                onPasswordChanged = onPasswordChanged,
+                                onTogglePasswordVisibility = onTogglePasswordVisibility,
+                                onContinueFromIdentity = {
                                     focusManager.clearFocus()
                                     onContinueFromIdentity()
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .graphicsLayer {
-                                        alpha = identityAlpha
-                                        translationX = if (prefersReducedMotion) {
-                                            0f
-                                        } else {
-                                            -progress * travelDistancePx
-                                        }
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && directionalBlurPx > 0.25f) {
-                                            renderEffect = PlatformRenderEffect.createBlurEffect(
-                                                directionalBlurPx,
-                                                0.01f,
-                                                Shader.TileMode.CLAMP,
-                                            ).asComposeRenderEffect()
-                                        }
-                                    },
+                                onSubmitRegistration = {
+                                    focusManager.clearFocus()
+                                    onSubmitRegistration()
+                                },
+                                onSwitchToLogin = {
+                                    focusManager.clearFocus()
+                                    onSwitchMode(AuthMode.LOGIN)
+                                },
                             )
-                        }
 
-                        if (showPassword) {
-                            val passwordAlpha = ((progress - 0.05f) / 0.95f).coerceIn(0f, 1f)
-                            PasswordStepPanel(
+                            AuthMode.LOGIN -> LoginModeContent(
                                 form = form,
                                 errors = errors,
+                                isLoading = isLoading,
+                                banner = banner,
+                                onEmailChanged = onEmailChanged,
                                 onPasswordChanged = onPasswordChanged,
                                 onTogglePasswordVisibility = onTogglePasswordVisibility,
-                                onSubmit = {
+                                onSubmitLogin = {
                                     focusManager.clearFocus()
-                                    onSubmitPassword()
+                                    onSubmitLogin()
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .graphicsLayer {
-                                        alpha = passwordAlpha
-                                        translationX = if (prefersReducedMotion) {
-                                            0f
-                                        } else {
-                                            (1f - progress) * travelDistancePx
-                                        }
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && directionalBlurPx > 0.25f) {
-                                            renderEffect = PlatformRenderEffect.createBlurEffect(
-                                                directionalBlurPx,
-                                                0.01f,
-                                                Shader.TileMode.CLAMP,
-                                            ).asComposeRenderEffect()
-                                        }
-                                    },
+                                onForgotPassword = {
+                                    focusManager.clearFocus()
+                                    onSwitchMode(AuthMode.RESET_PASSWORD)
+                                },
+                                onSwitchToRegister = {
+                                    focusManager.clearFocus()
+                                    onSwitchMode(AuthMode.REGISTER)
+                                },
+                            )
+
+                            AuthMode.RESET_PASSWORD -> ResetPasswordModeContent(
+                                form = form,
+                                errors = errors,
+                                isLoading = isLoading,
+                                banner = banner,
+                                onEmailChanged = onEmailChanged,
+                                onSubmitReset = {
+                                    focusManager.clearFocus()
+                                    onSubmitPasswordReset()
+                                },
+                                onBackToLogin = {
+                                    focusManager.clearFocus()
+                                    onSwitchMode(AuthMode.LOGIN)
+                                },
                             )
                         }
                     }
@@ -305,8 +301,336 @@ fun AuthScreen(
 }
 
 @Composable
+private fun RegisterModeContent(
+    step: AuthStep,
+    form: AuthFormState,
+    errors: AuthFieldErrors,
+    isLoading: Boolean,
+    banner: AuthBannerMessage?,
+    prefersReducedMotion: Boolean,
+    travelDistancePx: Float,
+    onFullNameChanged: (String) -> Unit,
+    onMobileNumberChanged: (String) -> Unit,
+    onEmailChanged: (String) -> Unit,
+    onPasswordChanged: (String) -> Unit,
+    onTogglePasswordVisibility: () -> Unit,
+    onContinueFromIdentity: () -> Unit,
+    onSubmitRegistration: () -> Unit,
+    onSwitchToLogin: () -> Unit,
+) {
+    val density = LocalDensity.current
+    val transitionProgress = remember { Animatable(if (step == AuthStep.PASSWORD) 1f else 0f) }
+
+    LaunchedEffect(step, prefersReducedMotion) {
+        val target = if (step == AuthStep.PASSWORD) 1f else 0f
+        if (prefersReducedMotion) {
+            transitionProgress.snapTo(target)
+        } else {
+            val duration = if (target > transitionProgress.value) {
+                MotionTokens.AUTH_STEP_ENTER_MS
+            } else {
+                MotionTokens.AUTH_STEP_EXIT_MS
+            }
+            transitionProgress.animateTo(
+                targetValue = target,
+                animationSpec = tween(
+                    durationMillis = duration,
+                    easing = MotionTokens.EaseOutQuint,
+                ),
+            )
+        }
+    }
+
+    val progress = transitionProgress.value
+    val maxBlurPx = with(density) { MotionTokens.AUTH_STEP_MAX_BLUR_DP.dp.toPx() }
+    val directionalBlurPx = if (prefersReducedMotion) {
+        0f
+    } else {
+        (sin(progress.coerceIn(0f, 1f) * PI).toFloat()) * maxBlurPx
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        StepProgressTrack(
+            currentStep = step,
+            prefersReducedMotion = prefersReducedMotion,
+        )
+
+        Spacer(modifier = Modifier.height(36.dp))
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            val showIdentity = progress < 0.999f
+            val showPassword = progress > 0.001f
+
+            if (showIdentity) {
+                val identityAlpha = (1f - progress * 1.15f).coerceIn(0f, 1f)
+                IdentityStepPanel(
+                    form = form,
+                    errors = errors,
+                    isLoading = isLoading,
+                    banner = if (step == AuthStep.IDENTITY) banner else null,
+                    onFullNameChanged = onFullNameChanged,
+                    onMobileNumberChanged = onMobileNumberChanged,
+                    onEmailChanged = onEmailChanged,
+                    onContinue = onContinueFromIdentity,
+                    onSwitchToLogin = onSwitchToLogin,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            alpha = identityAlpha
+                            translationX = if (prefersReducedMotion) {
+                                0f
+                            } else {
+                                -progress * travelDistancePx
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && directionalBlurPx > 0.25f) {
+                                renderEffect = PlatformRenderEffect.createBlurEffect(
+                                    directionalBlurPx,
+                                    0.01f,
+                                    Shader.TileMode.CLAMP,
+                                ).asComposeRenderEffect()
+                            }
+                        },
+                )
+            }
+
+            if (showPassword) {
+                val passwordAlpha = ((progress - 0.05f) / 0.95f).coerceIn(0f, 1f)
+                PasswordStepPanel(
+                    form = form,
+                    errors = errors,
+                    isLoading = isLoading,
+                    banner = if (step == AuthStep.PASSWORD) banner else null,
+                    onPasswordChanged = onPasswordChanged,
+                    onTogglePasswordVisibility = onTogglePasswordVisibility,
+                    onSubmit = onSubmitRegistration,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            alpha = passwordAlpha
+                            translationX = if (prefersReducedMotion) {
+                                0f
+                            } else {
+                                (1f - progress) * travelDistancePx
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && directionalBlurPx > 0.25f) {
+                                renderEffect = PlatformRenderEffect.createBlurEffect(
+                                    directionalBlurPx,
+                                    0.01f,
+                                    Shader.TileMode.CLAMP,
+                                ).asComposeRenderEffect()
+                            }
+                        },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoginModeContent(
+    form: AuthFormState,
+    errors: AuthFieldErrors,
+    isLoading: Boolean,
+    banner: AuthBannerMessage?,
+    onEmailChanged: (String) -> Unit,
+    onPasswordChanged: (String) -> Unit,
+    onTogglePasswordVisibility: () -> Unit,
+    onSubmitLogin: () -> Unit,
+    onForgotPassword: () -> Unit,
+    onSwitchToRegister: () -> Unit,
+) {
+    val passwordFocusRequester = remember { FocusRequester() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("auth_mode_login"),
+    ) {
+        Text(
+            text = stringResource(R.string.auth_login_title),
+            style = MaterialTheme.typography.displayMedium,
+            color = TharionTextPrimary,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.auth_login_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = TharionTextSecondary,
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        TharionStatusBanner(
+            banner = banner,
+            modifier = Modifier.padding(bottom = if (banner != null) 20.dp else 0.dp),
+            testTag = "login_status_banner",
+        )
+
+        TharionTextField(
+            value = form.email,
+            onValueChange = onEmailChanged,
+            label = stringResource(R.string.label_email_address),
+            placeholder = stringResource(R.string.placeholder_email_address),
+            errorText = errors.email?.let { resolveEmailError(it) },
+            testTag = "input_login_email",
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next,
+            ),
+            keyboardActions = KeyboardActions(
+                onNext = { passwordFocusRequester.requestFocus() },
+            ),
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        TharionTextField(
+            value = form.password,
+            onValueChange = onPasswordChanged,
+            label = stringResource(R.string.label_password),
+            placeholder = stringResource(R.string.placeholder_password),
+            errorText = errors.password?.let { resolvePasswordError(it) },
+            isPassword = true,
+            isPasswordVisible = form.isPasswordVisible,
+            onTogglePasswordVisibility = onTogglePasswordVisibility,
+            testTag = "input_login_password",
+            modifier = Modifier.focusRequester(passwordFocusRequester),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { onSubmitLogin() },
+            ),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(
+                onClick = onForgotPassword,
+                enabled = !isLoading,
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 48.dp)
+                    .testTag("button_forgot_password"),
+            ) {
+                Text(
+                    text = stringResource(R.string.action_forgot_password),
+                    style = TharionTypeTokens.InputLabel,
+                    color = TharionLavender,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        TharionPrimaryButton(
+            text = stringResource(R.string.action_sign_in),
+            onClick = onSubmitLogin,
+            isLoading = isLoading,
+            testTag = "button_sign_in",
+        )
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        ModeSwitchRow(
+            prefix = stringResource(R.string.auth_switch_to_register_prefix),
+            action = stringResource(R.string.auth_switch_to_register_action),
+            enabled = !isLoading,
+            onClick = onSwitchToRegister,
+            testTag = "button_switch_to_register",
+        )
+    }
+}
+
+@Composable
+private fun ResetPasswordModeContent(
+    form: AuthFormState,
+    errors: AuthFieldErrors,
+    isLoading: Boolean,
+    banner: AuthBannerMessage?,
+    onEmailChanged: (String) -> Unit,
+    onSubmitReset: () -> Unit,
+    onBackToLogin: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("auth_mode_reset"),
+    ) {
+        Text(
+            text = stringResource(R.string.auth_reset_title),
+            style = MaterialTheme.typography.displayMedium,
+            color = TharionTextPrimary,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.auth_reset_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = TharionTextSecondary,
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        TharionStatusBanner(
+            banner = banner,
+            modifier = Modifier.padding(bottom = if (banner != null) 20.dp else 0.dp),
+            testTag = "reset_status_banner",
+        )
+
+        TharionTextField(
+            value = form.email,
+            onValueChange = onEmailChanged,
+            label = stringResource(R.string.label_email_address),
+            placeholder = stringResource(R.string.placeholder_email_address),
+            errorText = errors.email?.let { resolveEmailError(it) },
+            testTag = "input_reset_email",
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { onSubmitReset() },
+            ),
+        )
+
+        Spacer(modifier = Modifier.height(34.dp))
+
+        TharionPrimaryButton(
+            text = stringResource(R.string.action_send_reset_link),
+            onClick = onSubmitReset,
+            isLoading = isLoading,
+            testTag = "button_send_reset_link",
+        )
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            TextButton(
+                onClick = onBackToLogin,
+                enabled = !isLoading,
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 48.dp)
+                    .testTag("button_reset_back_to_login"),
+            ) {
+                Text(
+                    text = stringResource(R.string.action_back_to_sign_in),
+                    style = TharionTypeTokens.InputLabel,
+                    color = TharionTextSecondary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun AuthHeader(
-    currentStep: AuthStep,
     onBack: (() -> Unit)?,
 ) {
     Row(
@@ -316,9 +640,7 @@ private fun AuthHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             TharionLogoMark(
                 size = 34.dp,
                 showDepthElevation = true,
@@ -331,7 +653,7 @@ private fun AuthHeader(
             )
         }
 
-        if (onBack != null && currentStep == AuthStep.PASSWORD) {
+        if (onBack != null) {
             IconButton(
                 onClick = onBack,
                 modifier = Modifier.testTag("auth_back_button"),
@@ -397,18 +719,19 @@ private fun StepProgressTrack(
 private fun IdentityStepPanel(
     form: AuthFormState,
     errors: AuthFieldErrors,
+    isLoading: Boolean,
+    banner: AuthBannerMessage?,
     onFullNameChanged: (String) -> Unit,
     onMobileNumberChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onContinue: () -> Unit,
+    onSwitchToLogin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mobileFocusRequester = remember { FocusRequester() }
     val emailFocusRequester = remember { FocusRequester() }
 
-    Column(
-        modifier = modifier.testTag("auth_step_identity"),
-    ) {
+    Column(modifier = modifier.testTag("auth_step_identity")) {
         Text(
             text = stringResource(R.string.auth_step_identity_title),
             style = MaterialTheme.typography.displayMedium,
@@ -421,7 +744,13 @@ private fun IdentityStepPanel(
             color = TharionTextSecondary,
         )
 
-        Spacer(modifier = Modifier.height(34.dp))
+        Spacer(modifier = Modifier.height(28.dp))
+
+        TharionStatusBanner(
+            banner = banner,
+            modifier = Modifier.padding(bottom = if (banner != null) 20.dp else 0.dp),
+            testTag = "identity_status_banner",
+        )
 
         TharionTextField(
             value = form.fullName,
@@ -483,7 +812,18 @@ private fun IdentityStepPanel(
         TharionPrimaryButton(
             text = stringResource(R.string.action_continue),
             onClick = onContinue,
+            enabled = !isLoading,
             testTag = "button_continue_identity",
+        )
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        ModeSwitchRow(
+            prefix = stringResource(R.string.auth_switch_to_login_prefix),
+            action = stringResource(R.string.auth_switch_to_login_action),
+            enabled = !isLoading,
+            onClick = onSwitchToLogin,
+            testTag = "button_switch_to_login",
         )
     }
 }
@@ -492,6 +832,8 @@ private fun IdentityStepPanel(
 private fun PasswordStepPanel(
     form: AuthFormState,
     errors: AuthFieldErrors,
+    isLoading: Boolean,
+    banner: AuthBannerMessage?,
     onPasswordChanged: (String) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
     onSubmit: () -> Unit,
@@ -499,9 +841,7 @@ private fun PasswordStepPanel(
 ) {
     val rules = remember(form.password) { AuthValidator.evaluatePasswordRules(form.password) }
 
-    Column(
-        modifier = modifier.testTag("auth_step_password"),
-    ) {
+    Column(modifier = modifier.testTag("auth_step_password")) {
         Text(
             text = stringResource(R.string.auth_step_password_title),
             style = MaterialTheme.typography.displayMedium,
@@ -514,7 +854,13 @@ private fun PasswordStepPanel(
             color = TharionTextSecondary,
         )
 
-        Spacer(modifier = Modifier.height(34.dp))
+        Spacer(modifier = Modifier.height(28.dp))
+
+        TharionStatusBanner(
+            banner = banner,
+            modifier = Modifier.padding(bottom = if (banner != null) 20.dp else 0.dp),
+            testTag = "register_status_banner",
+        )
 
         TharionTextField(
             value = form.password,
@@ -542,19 +888,45 @@ private fun PasswordStepPanel(
         Spacer(modifier = Modifier.height(34.dp))
 
         TharionPrimaryButton(
-            text = stringResource(R.string.action_enter_app),
+            text = stringResource(R.string.action_create_account),
             onClick = onSubmit,
+            isLoading = isLoading,
             testTag = "button_enter_app",
         )
+    }
+}
 
-        Spacer(modifier = Modifier.height(18.dp))
-
+@Composable
+private fun ModeSwitchRow(
+    prefix: String,
+    action: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
-            text = stringResource(R.string.auth_prototype_notice),
+            text = prefix,
             style = TharionTypeTokens.HelperCaption,
-            color = TharionTextTertiary,
-            modifier = Modifier.fillMaxWidth(),
+            color = TharionTextSecondary,
         )
+        TextButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier
+                .defaultMinSize(minHeight = 48.dp)
+                .testTag(testTag),
+        ) {
+            Text(
+                text = action,
+                style = TharionTypeTokens.InputLabel,
+                color = TharionTextPrimary,
+            )
+        }
     }
 }
 

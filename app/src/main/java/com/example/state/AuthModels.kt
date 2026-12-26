@@ -1,7 +1,16 @@
 package com.example.state
 
 /**
- * Progressive two-step authentication UI stages.
+ * Active authentication flow mode inside [com.example.ui.screens.AuthScreen].
+ */
+enum class AuthMode {
+    REGISTER,
+    LOGIN,
+    RESET_PASSWORD,
+}
+
+/**
+ * Progressive two-step registration UI stages.
  */
 enum class AuthStep(val index: Int) {
     IDENTITY(0),
@@ -9,8 +18,8 @@ enum class AuthStep(val index: Int) {
 }
 
 /**
- * In-memory-only form state for Phase 1 frontend prototype.
- * Sensitive fields are never logged, serialized, or persisted.
+ * In-memory-only form state.
+ * Sensitive fields (passwords) are never logged, serialized, or persisted locally.
  */
 data class AuthFormState(
     val fullName: String = "",
@@ -65,9 +74,8 @@ data class PasswordRuleStatus(
 }
 
 /**
- * Pure frontend validation rules.
- * Note: Frontend validation improves UX only and is not a substitute for
- * server-side authentication or security controls in future authorized phases.
+ * Pure frontend validation rules for registration, login, and password reset.
+ * Server-side validation and authentication are always enforced by Firebase Auth.
  */
 object AuthValidator {
     private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
@@ -116,9 +124,22 @@ object AuthValidator {
         }
     }
 
+    /**
+     * For login, avoid blocking existing users whose passwords were created under
+     * slightly different policy rules; only require a non-empty password.
+     */
+    fun validateLoginPassword(value: String): PasswordError? {
+        return if (value.isEmpty()) PasswordError.REQUIRED else null
+    }
+
     fun validateIdentityStep(form: AuthFormState): AuthFieldErrors = AuthFieldErrors(
         fullName = validateFullName(form.fullName),
         mobileNumber = validateMobile(form.mobileNumber),
         email = validateEmail(form.email),
+    )
+
+    fun validateLoginForm(form: AuthFormState): AuthFieldErrors = AuthFieldErrors(
+        email = validateEmail(form.email),
+        password = validateLoginPassword(form.password),
     )
 }

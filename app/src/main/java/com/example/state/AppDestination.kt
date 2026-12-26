@@ -1,12 +1,14 @@
 package com.example.state
 
 /**
- * Strict Phase 1 navigation destinations.
- * Designed as an explicit state model so future Mobile Mode and PC Mode
- * presentation layers can share the exact same navigation and flow state.
+ * Navigation destinations for THARION.AI authentication and entry flow.
+ *
+ * Protected access rule: [InitialBlack] is reachable ONLY after Firebase
+ * confirms the user's reloaded [com.example.auth.AuthUser.isEmailVerified] is true.
  */
 sealed interface AppDestination {
     data object Splash : AppDestination
     data object Auth : AppDestination
+    data object VerifyEmail : AppDestination
     data object InitialBlack : AppDestination
 }
