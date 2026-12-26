@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "34211550295",
+    "project_id": "tharion-1",
+    "storage_bucket": "tharion-1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:34211550295:android:5dd3ef9c6ba1ead4f07f12",
+        "android_client_info": {
+          "package_name": "com.aistudio.tharionai.kqzmpw"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQxGVK8Crj4NzaKofD5eVXKBnGrmuy0to"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
