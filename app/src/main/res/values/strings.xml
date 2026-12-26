@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">THARION.AI</string>
+    <string name="brand_name">THARION.AI</string>
+    <string name="splash_footer">Powered By Fx inti world</string>
+    <string name="cd_tharion_logo">THARION.AI logo</string>
+
+    <!-- Auth Step 1 -->
+    <string name="auth_step_identity_title">Create your access</string>
+    <string name="auth_step_identity_subtitle">Enter your details to continue to THARION.AI.</string>
+    <string name="label_full_name">Full Name</string>
+    <string name="placeholder_full_name">Alex Morgan</string>
+    <string name="label_mobile_number">Mobile Number</string>
+    <string name="placeholder_mobile_number">+1 555 014 8920</string>
+    <string name="label_email_address">Email Address</string>
+    <string name="placeholder_email_address">you@domain.com</string>
+    <string name="action_continue">Continue</string>
+
+    <!-- Auth Step 2 -->
+    <string name="auth_step_password_title">Set your password</string>
+    <string name="auth_step_password_subtitle">Create a secure password for your session.</string>
+    <string name="label_password">Password</string>
+    <string name="placeholder_password">Enter password</string>
+    <string name="action_enter_app">Enter THARION.AI</string>
+    <string name="cd_navigate_back">Back to previous step</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="auth_prototype_notice">Frontend prototype only. Details are not transmitted or stored.</string>
+
+    <!-- Password rules -->
+    <string name="rule_min_length">8+ characters</string>
+    <string name="rule_has_letter">One letter</string>
+    <string name="rule_has_number">One number</string>
+
+    <!-- Step indicators -->
+    <string name="cd_step_indicator">Step %1$d of %2$d</string>
+
+    <!-- Validation errors -->
+    <string name="error_full_name_required">Enter your full name.</string>
+    <string name="error_full_name_short">Name must be at least 2 characters.</string>
+    <string name="error_mobile_required">Enter your mobile number.</string>
+    <string name="error_mobile_invalid">Enter a valid mobile number (7–15 digits).</string>
+    <string name="error_email_required">Enter your email address.</string>
+    <string name="error_email_invalid">Enter a valid email address.</string>
+    <string name="error_password_required">Enter a password.</string>
+    <string name="error_password_min_length">Use at least 8 characters.</string>
+    <string name="error_password_letter">Include at least one letter.</string>
+    <string name="error_password_number">Include at least one number.</string>
+</resources>
