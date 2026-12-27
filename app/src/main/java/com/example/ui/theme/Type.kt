@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 
@@ -21,7 +22,7 @@ val TharionDisplayFontFamily = FontFamily(
 
 /**
  * Clean, open neo-grotesque body font engineered for razor-sharp readability
- * across labels, form inputs, supporting copy, and buttons.
+ * across labels, form inputs, supporting copy, financial metadata, and buttons.
  */
 val TharionBodyFontFamily = FontFamily(
     Font(R.font.inter, FontWeight.Normal),
@@ -31,9 +32,22 @@ val TharionBodyFontFamily = FontFamily(
 )
 
 /**
- * Specialized typographic tokens that extend Material 3 Typography for brand-specific roles.
+ * Centralized spacing tokens for Phase 2 workspace rhythm.
+ */
+object TharionSpacing {
+    val ScreenHorizontal = 18.dp
+    val SectionGap = 24.dp
+    val ItemGap = 12.dp
+    val CardPadding = 16.dp
+    val HeaderHeight = 56.dp
+    val BottomBarHeight = 64.dp
+}
+
+/**
+ * Specialized typographic tokens that extend Material 3 Typography for brand and fintech roles.
  */
 object TharionTypeTokens {
+    // Preserved Phase 1 tokens
     val SplashWordmark = TextStyle(
         fontFamily = TharionDisplayFontFamily,
         fontWeight = FontWeight.Normal,
@@ -88,6 +102,104 @@ object TharionTypeTokens {
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.15.sp,
+    )
+
+    // Phase 2 institutional workspace typography roles
+    val DashboardBrandWordmark = TextStyle(
+        fontFamily = TharionDisplayFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 2.2.sp,
+    )
+
+    val ScreenHeading = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.35).sp,
+    )
+
+    val SectionHeading = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.5.sp,
+        lineHeight = 20.sp,
+        letterSpacing = (-0.1).sp,
+    )
+
+    val AnalysisHeading = TextStyle(
+        fontFamily = TharionDisplayFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 21.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 1.6.sp,
+    )
+
+    val SectionOverline = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 1.1.sp,
+    )
+
+    val MarketLabel = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.5.sp,
+        lineHeight = 19.sp,
+        letterSpacing = (-0.05).sp,
+    )
+
+    val NumericValue = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.5.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.1.sp,
+        fontFeatureSettings = "tnum",
+    )
+
+    val BodySecondary = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.5.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.05.sp,
+    )
+
+    val MetaCaption = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.5.sp,
+        lineHeight = 15.sp,
+        letterSpacing = 0.15.sp,
+    )
+
+    val StatusBadge = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.25.sp,
+    )
+
+    val NavLabel = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 13.sp,
+        letterSpacing = 0.15.sp,
+    )
+
+    val NoDataWatermark = TextStyle(
+        fontFamily = TharionBodyFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.5.sp,
+        lineHeight = 15.sp,
+        letterSpacing = 2.6.sp,
     )
 }
 

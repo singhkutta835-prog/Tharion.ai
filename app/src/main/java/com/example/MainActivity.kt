@@ -26,8 +26,8 @@ import com.example.state.AppDestination
 import com.example.state.TharionFlowViewModel
 import com.example.ui.motion.MotionTokens
 import com.example.ui.motion.rememberPrefersReducedMotion
+import com.example.ui.dashboard.DashboardHost
 import com.example.ui.screens.AuthScreen
-import com.example.ui.screens.InitialBlackScreen
 import com.example.ui.screens.SplashScreen
 import com.example.ui.screens.VerifyEmailScreen
 import com.example.ui.theme.TharionBlack
@@ -144,7 +144,10 @@ private fun TharionApp() {
                 onSignOut = viewModel::onSignOut,
             )
 
-            AppDestination.InitialBlack -> InitialBlackScreen()
+            AppDestination.InitialBlack -> DashboardHost(
+                currentUser = uiState.currentUser,
+                onSignOut = viewModel::onSignOut,
+            )
         }
     }
 }

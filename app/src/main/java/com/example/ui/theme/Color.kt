@@ -2,22 +2,43 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Core Obsidian & Surface Palette
+// Core Obsidian & Surface Palette (Phase 1 preserved verbatim)
 val TharionBlack = Color(0xFF000000)
 val TharionSurface = Color(0xFF0A0A0E)
 val TharionSurfaceElevated = Color(0xFF111118)
 val TharionSurfacePressed = Color(0xFF171722)
 
-// Subtle atmospheric backdrop hint (top edge of auth screen only)
+// Official Phase 2 Institutional Surface & Platinum Silver Palette
+val TharionPanelPrimary = Color(0xFF101114)
+val TharionPanelSecondary = Color(0xFF181A1F)
+val TharionPanelElevated = Color(0xFF202329)
+val TharionPanelBorder = Color(0xFF30343B)
+val TharionHairline = Color(0xFF1F2228)
+
+val TharionInkPrimary = Color(0xFFF2F3F5)
+val TharionInkSecondary = Color(0xFFA1A7B0)
+val TharionInkMuted = Color(0xFF747B85)
+
+val TharionSilver = Color(0xFFC5CBD3)
+val TharionSilverBright = Color(0xFFE5E8EC)
+val TharionSilverSoft = Color(0x1AC5CBD3)
+val TharionSilverHairline = Color(0x38C5CBD3)
+
+// Dedicated Tharion AI signature accent (scoped ONLY to AI tab & AI screen identity)
+val TharionAiSignatureYellow = Color(0xFFE6C86E)
+val TharionAiSignatureTint = Color(0x1AE6C86E)
+val TharionAiSignatureBorder = Color(0x47E6C86E)
+
+// Subtle atmospheric backdrop hint (top edge of auth / verify screens)
 val TharionAtmosphereTop = Color(0xFF110E1B)
 val TharionAtmosphereRight = Color(0xFF080D16)
 
-// Border & Hairline Hierarchy
+// Border & Hairline Hierarchy (Auth preserved)
 val TharionBorderSubtle = Color(0xFF22222D)
 val TharionBorderMuted = Color(0xFF2F2F3E)
 val TharionBorderFocused = Color(0xFFB59FF5)
 
-// Text Hierarchy
+// Text Hierarchy (Auth / Splash preserved)
 val TharionTextPrimary = Color(0xFFFFFFFF)
 val TharionTextBrand = Color(0xCCFFFFFF) // 80% white for splash THARION.AI wordmark
 val TharionTextSecondary = Color(0xFF9C99AB)

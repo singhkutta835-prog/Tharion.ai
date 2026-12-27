@@ -88,4 +88,153 @@
     <string name="error_auth_not_configured">Firebase is not configured in this build yet. Add google-services.json to the app directory and rebuild.</string>
     <string name="error_auth_session_expired">Your session has expired. Please sign in again.</string>
     <string name="error_auth_unknown">Something went wrong while contacting authentication services. Please try again.</string>
+
+    <!-- Phase 2: Navigation & Header -->
+    <string name="nav_market">Market</string>
+    <string name="nav_watchlist">Watchlist</string>
+    <string name="nav_tharion_ai">Tharion AI</string>
+    <string name="nav_discover">Discover</string>
+    <string name="cd_search">Search markets</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_profile">Profile and account</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_open_analysis">Open analysis market selector</string>
+    <string name="cd_open_search">Open market search</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_verified_badge">Email verified</string>
+    <string name="cd_unverified_badge">Email unverified</string>
+
+    <!-- Phase 2: Market Dashboard -->
+    <string name="section_market_status">MARKET STATUS</string>
+    <string name="section_market_movers">MARKET MOVERS</string>
+    <string name="market_movers_browse">Browse</string>
+    <string name="market_movers_col_instrument">INSTRUMENT</string>
+    <string name="market_movers_col_last">LAST</string>
+    <string name="market_movers_col_change">CHG</string>
+    <string name="market_movers_row_empty">No symbol connected</string>
+    <string name="market_movers_footer">Market data provider not connected. Live rankings appear in a future phase.</string>
+    <string name="analysis_entry_overline">WORKSPACE</string>
+    <string name="analysis_entry_title">THARION ANALYSIS</string>
+    <string name="analysis_entry_subtitle">Open a dedicated chart workspace for manual market review.</string>
+    <string name="analysis_entry_cta">Choose Market</string>
+
+    <!-- Phase 2: Watchlist -->
+    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_subtitle">Saved instruments across equities, crypto, and FX.</string>
+    <string name="watchlist_empty_title">Your watchlist is empty</string>
+    <string name="watchlist_empty_body">No instruments are tracked yet. Cloud-synced watchlists and live quotes arrive in a future phase.</string>
+    <string name="watchlist_browse_cta">Browse Markets</string>
+
+    <!-- Phase 2: Tharion AI -->
+    <string name="ai_screen_title">Tharion AI</string>
+    <string name="ai_badge_under_construction">UNDER CONSTRUCTION</string>
+    <string name="ai_headline">Intelligence engine in development</string>
+    <string name="ai_body">Cross-market synthesis, regime interpretation, and structured research workflows are reserved for a future phase. No AI analysis runs in this build.</string>
+    <string name="ai_spec_label">PLANNED ARCHITECTURE</string>
+    <string name="ai_spec_item_1">Multi-asset market context</string>
+    <string name="ai_spec_item_2">Structured research summaries</string>
+    <string name="ai_spec_item_3">Analyst-grade signal verification</string>
+
+    <!-- Phase 2: Discover -->
+    <string name="discover_title">Discover</string>
+    <string name="discover_subtitle">Market news, macro commentary, and research.</string>
+    <string name="discover_empty_title">No briefings available</string>
+    <string name="discover_empty_body">A live news and research feed is not connected yet. Verified editorial briefings will appear here in a later phase.</string>
+    <string name="discover_filter_empty">Showing %1$s — no provider connected.</string>
+
+    <!-- Phase 2: Search -->
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Search symbol (e.g. AAPL, BTCUSD, EURUSD)</string>
+    <string name="search_all_categories">All</string>
+    <string name="search_empty_title">No market catalogue connected</string>
+    <string name="search_empty_body">Live symbol search requires a market data provider. You can still enter any symbol above to open the empty Analysis Workspace shell.</string>
+    <string name="search_open_workspace_cta">Open \"%1$s\" in Analysis Workspace</string>
+    <string name="search_category_caption">%1$s · Provider offline</string>
+
+    <!-- Phase 2: Notifications -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty_title">No notifications</string>
+    <string name="notifications_empty_body">Price alerts, workspace notices, and account updates will appear here once alert services are connected.</string>
+
+    <!-- Phase 2: Profile & Account Hub -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_default_name">Tharion Member</string>
+    <string name="profile_status_verified">Verified</string>
+    <string name="profile_status_unverified">Unverified</string>
+    <string name="profile_section_membership">MEMBERSHIP</string>
+    <string name="profile_section_account">ACCOUNT</string>
+    <string name="profile_section_preferences">WORKSPACE</string>
+    <string name="profile_premium_title">Tharion Premium</string>
+    <string name="profile_premium_status">Standard · Inactive</string>
+    <string name="profile_premium_caption">Billing and entitlements arrive in a future phase</string>
+    <string name="profile_account_details">Account Details</string>
+    <string name="profile_account_uid">Account ID</string>
+    <string name="profile_account_email">Email</string>
+    <string name="profile_account_verification">Verification</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_appearance_subtitle">Dark theme · Display modes</string>
+    <string name="profile_privacy">Privacy &amp; Security</string>
+    <string name="profile_privacy_subtitle">Firebase Auth · Session controls</string>
+    <string name="profile_sign_out_title">Sign out of THARION.AI?</string>
+    <string name="profile_sign_out_body">You will need to sign in again with your verified email address to access your workspace.</string>
+    <string name="profile_sign_out_confirm">Sign Out</string>
+    <string name="profile_sign_out_cancel">Cancel</string>
+
+    <!-- Phase 2: Secondary Profile Screens -->
+    <string name="premium_title">Premium</string>
+    <string name="premium_badge">STANDARD · INACTIVE</string>
+    <string name="premium_headline">Institutional membership tiers</string>
+    <string name="premium_body">Subscriptions, checkout, and paid entitlements are not active in this frontend release. All planned capabilities below are shown for layout reference only.</string>
+    <string name="premium_planned_label">PLANNED CAPABILITIES</string>
+    <string name="premium_item_1_title">Extended Analysis Tools</string>
+    <string name="premium_item_1_sub">Unavailable in this phase</string>
+    <string name="premium_item_2_title">Multi-Market AI Research</string>
+    <string name="premium_item_2_sub">Unavailable in this phase</string>
+    <string name="premium_item_3_title">Cross-Device Cloud Sync</string>
+    <string name="premium_item_3_sub">Unavailable in this phase</string>
+    <string name="premium_footer_note">No charges apply. Payment processing will only be introduced with an explicit future update.</string>
+
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_active_label">ACTIVE THEME</string>
+    <string name="appearance_dark_name">Obsidian Dark</string>
+    <string name="appearance_dark_desc">Pure black canvas with layered obsidian surfaces and platinum silver accents. Locked as the primary identity for this phase.</string>
+    <string name="appearance_display_label">DISPLAY MODES</string>
+    <string name="appearance_mobile_name">Mobile Mode</string>
+    <string name="appearance_mobile_status">Active</string>
+    <string name="appearance_pc_name">PC Mode</string>
+    <string name="appearance_pc_status">Future phase</string>
+    <string name="appearance_pc_desc">Desktop-class workspace environment inside mobile is reserved for a later build.</string>
+
+    <string name="privacy_title">Privacy &amp; Security</string>
+    <string name="privacy_auth_label">AUTHENTICATION</string>
+    <string name="privacy_item_firebase_title">Firebase Email/Password Auth</string>
+    <string name="privacy_item_firebase_desc">Account credentials and sessions are managed directly by Firebase Authentication.</string>
+    <string name="privacy_item_verify_title">Verified-Email Access Gate</string>
+    <string name="privacy_item_verify_desc">Only accounts with a confirmed email address can enter this workspace.</string>
+    <string name="privacy_item_storage_title">No Local Password Storage</string>
+    <string name="privacy_item_storage_desc">THARION.AI never persists plaintext passwords in device storage.</string>
+    <string name="privacy_item_telemetry_title">Market Data Telemetry</string>
+    <string name="privacy_item_telemetry_desc">No external market feeds or trading brokers are connected in this release.</string>
+
+    <!-- Phase 2: Analysis Selector & Workspace -->
+    <string name="analysis_select_title">Choose Market</string>
+    <string name="analysis_select_subtitle">Select an asset class, region, or enter a custom symbol to open the chart workspace shell.</string>
+    <string name="analysis_symbol_input_label">SYMBOL</string>
+    <string name="analysis_symbol_input_placeholder">Enter symbol (e.g. NVDA, BTCUSD, XAUUSD)</string>
+    <string name="analysis_open_workspace_btn">Open Workspace</string>
+    <string name="analysis_categories_label">WORKSPACE SHELLS</string>
+    <string name="analysis_category_row_caption">No symbol catalogue connected</string>
+    <string name="analysis_no_data_feed">NO DATA FEED</string>
+    <string name="analysis_chart_caption">Chart engine and live feed arrive in a future phase</string>
+    <string name="analysis_tools_label">TOOLS</string>
+    <string name="analysis_tool_crosshair">Crosshair</string>
+    <string name="analysis_tool_draw">Draw</string>
+    <string name="analysis_tool_indicators">Indicators</string>
+    <string name="analysis_tool_compare">Compare</string>
+    <string name="analysis_tool_inactive_hint">%1$s is inactive until a chart engine is connected.</string>
+    <string name="analysis_start_cta">Start Your Analysis</string>
+    <string name="analysis_running_label">Preparing analysis…</string>
+    <string name="analysis_unavailable_title">Analysis engine unavailable</string>
+    <string name="analysis_unavailable_body">Automated market analysis for %1$s (%2$s) is reserved for a future phase. No AI interpretation or trade signal was generated.</string>
+    <string name="analysis_dismiss">Dismiss</string>
 </resources>
