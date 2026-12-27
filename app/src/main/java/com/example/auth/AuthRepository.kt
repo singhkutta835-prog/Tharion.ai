@@ -41,10 +41,16 @@ sealed interface AuthResult<out T> {
 }
 
 /**
- * Abstraction over Firebase Email/Password authentication so ViewModel logic
- * stays decoupled from the Android/Firebase SDK and fully unit-testable.
+ * Abstraction over authentication so ViewModel and UI stay decoupled from any
+ * specific provider (e.g., local development mode vs. future Firebase Auth).
  */
 interface AuthRepository {
+    /**
+     * True only when running the temporary local-only development flow with no
+     * backend authentication or email verification services connected.
+     */
+    val isLocalDevMode: Boolean get() = false
+
     fun isConfigured(): Boolean
     fun getCurrentUser(): AuthUser?
 

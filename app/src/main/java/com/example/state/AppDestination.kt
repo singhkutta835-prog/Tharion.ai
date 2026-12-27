@@ -3,8 +3,8 @@ package com.example.state
 /**
  * Navigation destinations for THARION.AI authentication and entry flow.
  *
- * Protected access rule: [InitialBlack] is reachable ONLY after Firebase
- * confirms the user's reloaded [com.example.auth.AuthUser.isEmailVerified] is true.
+ * Protected access rule: when a cloud auth provider is active, [InitialBlack]
+ * is reachable only after [com.example.auth.AuthUser.isEmailVerified] is confirmed.
  */
 sealed interface AppDestination {
     data object Splash : AppDestination

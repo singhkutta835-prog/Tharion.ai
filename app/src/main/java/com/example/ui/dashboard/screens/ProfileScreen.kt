@@ -75,7 +75,7 @@ import com.example.ui.theme.TharionSpacing
 import com.example.ui.theme.TharionTypeTokens
 
 /**
- * Profile & Account Hub populated directly from the authenticated Firebase AuthUser.
+ * Profile & Account Hub populated directly from the active [AuthUser] session.
  * Never fabricates user names, emails, or subscription status.
  */
 @Composable

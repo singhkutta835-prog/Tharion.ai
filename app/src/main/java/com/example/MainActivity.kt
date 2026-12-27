@@ -18,10 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.auth.FirebaseAuthRepository
+import com.example.auth.LocalDevAuthRepository
 import com.example.state.AppDestination
 import com.example.state.TharionFlowViewModel
 import com.example.ui.motion.MotionTokens
@@ -50,9 +49,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TharionApp() {
-    val context = LocalContext.current
-    val authRepository = remember(context.applicationContext) {
-        FirebaseAuthRepository(context.applicationContext)
+    val authRepository = remember {
+        LocalDevAuthRepository()
     }
     val factory = remember(authRepository) {
         TharionFlowViewModel.factory(authRepository)

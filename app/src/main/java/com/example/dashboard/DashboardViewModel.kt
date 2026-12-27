@@ -36,7 +36,7 @@ enum class AnalysisPreviewState {
 
 /**
  * Pure frontend state coordinator for the Phase 2 Tharion.AI dashboard shell.
- * Decoupled from Firebase auth logic and future market-data backends.
+ * Decoupled from authentication implementations and future market-data backends.
  */
 class DashboardViewModel(
     private val marketDataContract: MarketDataContract = UnconnectedMarketDataContract,

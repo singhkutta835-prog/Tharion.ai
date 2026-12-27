@@ -23,6 +23,7 @@ sealed interface AuthBannerMessage {
     data object VerificationEmailSent : AuthBannerMessage
     data object VerificationNotConfirmedYet : AuthBannerMessage
     data object PasswordResetEmailSent : AuthBannerMessage
+    data object LocalDevAuthUnavailable : AuthBannerMessage
 }
 
 data class TharionUiState(
@@ -41,12 +42,16 @@ data class TharionUiState(
 )
 
 /**
- * Central state holder for splash orchestration, Firebase Email/Password
- * registration, email verification enforcement, login, password reset,
- * session restoration, and sign-out.
+ * Central state holder for splash orchestration, onboarding/registration,
+ * email verification enforcement (when a cloud provider is active), login,
+ * password reset, session restoration, and sign-out.
  *
  * Security invariants:
- * - Never grants [AppDestination.InitialBlack] unless Firebase reload confirms `isEmailVerified == true`.
+ * - When a cloud auth provider is attached (`isLocalDevMode == false`), never
+ *   grants [AppDestination.InitialBlack] unless reload confirms `isEmailVerified == true`.
+ * - In temporary local development mode (`isLocalDevMode == true`), validates
+ *   inputs locally, discards passwords immediately, never claims an account or
+ *   email verification occurred, and allows direct frontend access.
  * - Never stores passwords in local storage or logs.
  * - Guards async auth mutations with [TharionUiState.isLoading] to prevent duplicate requests.
  */
@@ -66,13 +71,23 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Checks whether a persisted Firebase session exists on launch, reloading
-     * the account from Firebase before granting access to any protected screen.
+     * Checks whether a session exists on launch. In local dev mode this only
+     * reflects an in-memory session; with a cloud provider it reloads the
+     * account before granting access to any protected screen.
      */
     private fun restoreSession() {
         val existingUser = authRepository.getCurrentUser()
         if (existingUser == null) {
             completeSessionCheck(target = AppDestination.Auth, user = null, banner = null)
+            return
+        }
+
+        if (authRepository.isLocalDevMode) {
+            completeSessionCheck(
+                target = AppDestination.InitialBlack,
+                user = existingUser,
+                banner = null,
+            )
             return
         }
 
@@ -300,9 +315,10 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Registers a new Firebase Email/Password account, sends the verification email
-     * immediately, clears the password from memory, and routes strictly to the
-     * verification-pending screen.
+     * Submits the registration form. With a cloud provider, creates an account
+     * and requires email verification. In local development mode, validates
+     * inputs, discards the password, and enters the frontend without claiming
+     * an account was created or verified.
      */
     fun onSubmitRegistration() {
         val snapshot = _uiState.value
@@ -336,23 +352,36 @@ class TharionFlowViewModel(
             when (val result = authRepository.registerWithEmail(fullName, email, password)) {
                 is AuthResult.Success -> {
                     val outcome = result.data
-                    val banner = if (outcome.verificationEmailSent) {
-                        AuthBannerMessage.VerificationEmailSent
+                    if (authRepository.isLocalDevMode) {
+                        _uiState.update {
+                            it.copy(
+                                destination = AppDestination.InitialBlack,
+                                currentUser = outcome.user,
+                                form = AuthFormState(),
+                                errors = AuthFieldErrors(),
+                                isLoading = false,
+                                banner = null,
+                            )
+                        }
                     } else {
-                        AuthBannerMessage.Error(outcome.verificationError ?: AuthError.Unknown())
-                    }
-                    _uiState.update {
-                        it.copy(
-                            destination = AppDestination.VerifyEmail,
-                            currentUser = outcome.user,
-                            form = AuthFormState(),
-                            errors = AuthFieldErrors(),
-                            isLoading = false,
-                            banner = banner,
-                        )
-                    }
-                    if (outcome.verificationEmailSent) {
-                        startResendCooldown()
+                        val banner = if (outcome.verificationEmailSent) {
+                            AuthBannerMessage.VerificationEmailSent
+                        } else {
+                            AuthBannerMessage.Error(outcome.verificationError ?: AuthError.Unknown())
+                        }
+                        _uiState.update {
+                            it.copy(
+                                destination = AppDestination.VerifyEmail,
+                                currentUser = outcome.user,
+                                form = AuthFormState(),
+                                errors = AuthFieldErrors(),
+                                isLoading = false,
+                                banner = banner,
+                            )
+                        }
+                        if (outcome.verificationEmailSent) {
+                            startResendCooldown()
+                        }
                     }
                 }
                 is AuthResult.Failure -> {
@@ -368,9 +397,9 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Authenticates an existing user via Firebase, reloads their profile to get
-     * authoritative email verification status, and grants protected access only
-     * when `isEmailVerified == true`.
+     * Submits login credentials. With a cloud provider, authenticates and
+     * checks verified-email status. In local development mode, validates inputs
+     * locally and proceeds directly into the frontend experience.
      */
     fun onSubmitLogin() {
         val snapshot = _uiState.value
@@ -391,7 +420,7 @@ class TharionFlowViewModel(
             when (val result = authRepository.signInWithEmail(email, password)) {
                 is AuthResult.Success -> {
                     val user = result.data
-                    if (user.isEmailVerified) {
+                    if (authRepository.isLocalDevMode || user.isEmailVerified) {
                         _uiState.update {
                             it.copy(
                                 destination = AppDestination.InitialBlack,
@@ -428,7 +457,8 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Dispatches a Firebase password-reset email for the provided address.
+     * Dispatches a password-reset email when a cloud provider is active, or
+     * shows an honest unavailable notice in local development mode.
      */
     fun onSubmitPasswordReset() {
         val snapshot = _uiState.value
@@ -437,6 +467,16 @@ class TharionFlowViewModel(
         val emailError = AuthValidator.validateEmail(snapshot.form.email)
         if (emailError != null) {
             _uiState.update { it.copy(errors = it.errors.copy(email = emailError), banner = null) }
+            return
+        }
+
+        if (authRepository.isLocalDevMode) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    banner = AuthBannerMessage.LocalDevAuthUnavailable,
+                )
+            }
             return
         }
 
@@ -466,8 +506,8 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Reloads the current Firebase user and unlocks [AppDestination.InitialBlack]
-     * strictly when `isEmailVerified == true`.
+     * Reloads the current user from the active auth provider and unlocks
+     * [AppDestination.InitialBlack] strictly when `isEmailVerified == true`.
      */
     fun onRefreshVerificationStatus(silentIfUnverified: Boolean = false) {
         val snapshot = _uiState.value
@@ -556,7 +596,7 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Resends the Firebase email verification message with a cooldown timer.
+     * Resends the email verification message with a cooldown timer.
      */
     fun onResendVerificationEmail() {
         val snapshot = _uiState.value
@@ -602,7 +642,7 @@ class TharionFlowViewModel(
     }
 
     /**
-     * Signs out of Firebase Authentication, clears all in-memory user/form state,
+     * Signs out of the active session, clears all in-memory user/form state,
      * and returns to the Login view.
      */
     fun onSignOut() {

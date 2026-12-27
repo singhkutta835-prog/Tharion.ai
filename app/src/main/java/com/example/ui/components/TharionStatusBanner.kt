@@ -60,7 +60,8 @@ fun TharionStatusBanner(
     ) {
         if (banner != null) {
             val isError = banner is AuthBannerMessage.Error
-            val isInfo = banner is AuthBannerMessage.VerificationNotConfirmedYet
+            val isInfo = banner is AuthBannerMessage.VerificationNotConfirmedYet ||
+                banner is AuthBannerMessage.LocalDevAuthUnavailable
             val accentColor = when {
                 isError -> TharionError
                 isInfo -> TharionLavender
@@ -116,6 +117,7 @@ private fun resolveBannerText(banner: AuthBannerMessage): String = when (banner)
     is AuthBannerMessage.VerificationEmailSent -> stringResource(R.string.banner_verification_sent)
     is AuthBannerMessage.VerificationNotConfirmedYet -> stringResource(R.string.banner_verification_not_confirmed)
     is AuthBannerMessage.PasswordResetEmailSent -> stringResource(R.string.banner_reset_sent)
+    is AuthBannerMessage.LocalDevAuthUnavailable -> stringResource(R.string.banner_local_dev_unavailable)
     is AuthBannerMessage.Error -> resolveAuthErrorText(banner.error)
 }
 

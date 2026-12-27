@@ -19,17 +19,17 @@
 
     <!-- Registration Step 2 -->
     <string name="auth_step_password_title">Set your password</string>
-    <string name="auth_step_password_subtitle">Create a secure password for your account.</string>
+    <string name="auth_step_password_subtitle">Enter a valid password to continue in local development mode. No account is created and passwords are not stored.</string>
     <string name="label_password">Password</string>
     <string name="placeholder_password">Enter password</string>
-    <string name="action_create_account">Create Account</string>
+    <string name="action_create_account">Continue to App</string>
     <string name="cd_navigate_back">Back to previous step</string>
     <string name="cd_show_password">Show password</string>
     <string name="cd_hide_password">Hide password</string>
 
     <!-- Login -->
     <string name="auth_login_title">Welcome back</string>
-    <string name="auth_login_subtitle">Sign in to access your THARION.AI account.</string>
+    <string name="auth_login_subtitle">Enter valid credentials to preview THARION.AI locally.</string>
     <string name="action_sign_in">Sign In</string>
     <string name="action_forgot_password">Forgot password?</string>
     <string name="auth_switch_to_register_prefix">New to THARION.AI?</string>
@@ -75,8 +75,9 @@
     <string name="banner_verification_sent">Verification email sent. Check your inbox to continue.</string>
     <string name="banner_verification_not_confirmed">Your email is not verified yet. Open the link in your email, then try again.</string>
     <string name="banner_reset_sent">If an account exists for that email, a password reset link has been sent.</string>
+    <string name="banner_local_dev_unavailable">Password reset is unavailable while cloud authentication is disabled in this development build.</string>
 
-    <!-- Firebase error messages -->
+    <!-- Auth service error messages -->
     <string name="error_auth_invalid_credentials">Invalid email or password. Please check your details and try again.</string>
     <string name="error_auth_email_in_use">Unable to create an account with this email address. Try signing in or resetting your password.</string>
     <string name="error_auth_weak_password">Please choose a stronger password (at least 8 characters with letters and numbers).</string>
@@ -85,7 +86,7 @@
     <string name="error_auth_network">Network error. Check your internet connection and try again.</string>
     <string name="error_auth_user_disabled">This account has been disabled. Contact support for assistance.</string>
     <string name="error_auth_operation_not_allowed">Email/password sign-in is not currently enabled for this app.</string>
-    <string name="error_auth_not_configured">Firebase is not configured in this build yet. Add google-services.json to the app directory and rebuild.</string>
+    <string name="error_auth_not_configured">Authentication service is not enabled in this build.</string>
     <string name="error_auth_session_expired">Your session has expired. Please sign in again.</string>
     <string name="error_auth_unknown">Something went wrong while contacting authentication services. Please try again.</string>
 
@@ -174,9 +175,9 @@
     <string name="profile_appearance">Appearance</string>
     <string name="profile_appearance_subtitle">Dark theme · Display modes</string>
     <string name="profile_privacy">Privacy &amp; Security</string>
-    <string name="profile_privacy_subtitle">Firebase Auth · Session controls</string>
+    <string name="profile_privacy_subtitle">Local session · No backend connected</string>
     <string name="profile_sign_out_title">Sign out of THARION.AI?</string>
-    <string name="profile_sign_out_body">You will need to sign in again with your verified email address to access your workspace.</string>
+    <string name="profile_sign_out_body">Your current session will be cleared and you will return to the sign-in screen.</string>
     <string name="profile_sign_out_confirm">Sign Out</string>
     <string name="profile_sign_out_cancel">Cancel</string>
 
@@ -207,10 +208,10 @@
 
     <string name="privacy_title">Privacy &amp; Security</string>
     <string name="privacy_auth_label">AUTHENTICATION</string>
-    <string name="privacy_item_firebase_title">Firebase Email/Password Auth</string>
-    <string name="privacy_item_firebase_desc">Account credentials and sessions are managed directly by Firebase Authentication.</string>
-    <string name="privacy_item_verify_title">Verified-Email Access Gate</string>
-    <string name="privacy_item_verify_desc">Only accounts with a confirmed email address can enter this workspace.</string>
+    <string name="privacy_item_firebase_title">Authentication Deferred</string>
+    <string name="privacy_item_firebase_desc">Cloud authentication is temporarily disabled in this development build. No account is created and no credentials leave this device.</string>
+    <string name="privacy_item_verify_title">Email Verification Deferred</string>
+    <string name="privacy_item_verify_desc">Verification emails are disabled while cloud authentication is deferred. Inputs are validated locally only.</string>
     <string name="privacy_item_storage_title">No Local Password Storage</string>
     <string name="privacy_item_storage_desc">THARION.AI never persists plaintext passwords in device storage.</string>
     <string name="privacy_item_telemetry_title">Market Data Telemetry</string>

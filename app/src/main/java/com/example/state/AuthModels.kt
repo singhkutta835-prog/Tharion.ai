@@ -75,7 +75,7 @@ data class PasswordRuleStatus(
 
 /**
  * Pure frontend validation rules for registration, login, and password reset.
- * Server-side validation and authentication are always enforced by Firebase Auth.
+ * Server-side validation and authentication apply when a cloud auth provider is active.
  */
 object AuthValidator {
     private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")

@@ -144,7 +144,7 @@ class TharionFlowTest {
         assertEquals(AppDestination.VerifyEmail, viewModel.uiState.value.destination)
         assertEquals(AuthBannerMessage.VerificationNotConfirmedYet, viewModel.uiState.value.banner)
 
-        // Verified on Firebase -> reload unlocks InitialBlack
+        // Verified on auth provider -> reload unlocks InitialBlack
         repo.markCurrentUserVerified(true)
         viewModel.onRefreshVerificationStatus()
         advanceUntilIdle()
@@ -283,6 +283,63 @@ class TharionFlowTest {
     fun passwordRules_evaluateCorrectly() {
         val rules = AuthValidator.evaluatePasswordRules("Alpha99x")
         assertTrue(rules.allMet)
+    }
+
+    @Test
+    fun localDevMode_registrationValidatesEntersAppAndNeverVerifiesEmail() = runTest {
+        val repo = com.example.auth.LocalDevAuthRepository()
+        val viewModel = TharionFlowViewModel(repo, resendCooldownDurationSeconds = 0)
+        viewModel.onSplashAnimationComplete()
+
+        viewModel.onFullNameChanged("Alex Morgan")
+        viewModel.onMobileNumberChanged("+1 555 014 8920")
+        viewModel.onEmailChanged("alex@tharion.ai")
+        viewModel.onContinueFromIdentity()
+        viewModel.onPasswordChanged("Tharion2026")
+        viewModel.onSubmitRegistration()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(AppDestination.InitialBlack, state.destination)
+        assertEquals("", state.form.password)
+        assertEquals("Alex Morgan", state.currentUser?.displayName)
+        assertEquals("alex@tharion.ai", state.currentUser?.email)
+        assertEquals(false, state.currentUser?.isEmailVerified)
+        assertNull(state.banner)
+    }
+
+    @Test
+    fun localDevMode_passwordResetReportsUnavailableHonestly() = runTest {
+        val repo = com.example.auth.LocalDevAuthRepository()
+        val viewModel = TharionFlowViewModel(repo, resendCooldownDurationSeconds = 0)
+        viewModel.onSplashAnimationComplete()
+        viewModel.onSwitchAuthMode(AuthMode.RESET_PASSWORD)
+
+        viewModel.onEmailChanged("alex@tharion.ai")
+        viewModel.onSubmitPasswordReset()
+        advanceUntilIdle()
+
+        assertEquals(AuthBannerMessage.LocalDevAuthUnavailable, viewModel.uiState.value.banner)
+    }
+
+    @Test
+    fun localDevMode_signOutClearsInMemorySessionAndLoginEntersApp() = runTest {
+        val repo = com.example.auth.LocalDevAuthRepository()
+        val viewModel = TharionFlowViewModel(repo, resendCooldownDurationSeconds = 0)
+        viewModel.onSplashAnimationComplete()
+        viewModel.onSwitchAuthMode(AuthMode.LOGIN)
+
+        viewModel.onEmailChanged("alex@tharion.ai")
+        viewModel.onPasswordChanged("Tharion2026")
+        viewModel.onSubmitLogin()
+        advanceUntilIdle()
+
+        assertEquals(AppDestination.InitialBlack, viewModel.uiState.value.destination)
+        assertEquals(false, viewModel.uiState.value.currentUser?.isEmailVerified)
+
+        viewModel.onSignOut()
+        assertNull(repo.getCurrentUser())
+        assertEquals(AppDestination.Auth, viewModel.uiState.value.destination)
     }
 
     private class FakeAuthRepository(
