@@ -70,8 +70,8 @@ import com.example.ui.theme.TharionTypeTokens
 
 /**
  * Dedicated email-verification gate rendered in THARION.AI's dark obsidian identity.
- * Keeps unverified accounts strictly blocked from protected screens until Firebase
- * confirms `isEmailVerified == true` after reload().
+ * Keeps unverified accounts strictly blocked from protected screens until the active
+ * auth provider confirms `isEmailVerified == true` after reload().
  */
 @Composable
 fun VerifyEmailScreen(
@@ -87,7 +87,7 @@ fun VerifyEmailScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var didPause by remember { mutableStateOf(false) }
 
-    // Silently re-check Firebase verification status when returning from an email app.
+    // Silently re-check verification status when returning from an email app.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {

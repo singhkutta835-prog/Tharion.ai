@@ -288,7 +288,7 @@ fun AppearanceScreen(
 }
 
 /**
- * Informational Privacy & Security summary reflecting actual Firebase Auth protections.
+ * Informational Privacy & Security summary reflecting the active authentication configuration.
  */
 @Composable
 fun PrivacyScreen(

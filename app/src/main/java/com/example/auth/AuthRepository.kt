@@ -1,7 +1,7 @@
 package com.example.auth
 
 /**
- * Lightweight, immutable representation of the authenticated Firebase user.
+ * Lightweight, immutable representation of the active user session.
  */
 data class AuthUser(
     val uid: String,
@@ -42,7 +42,7 @@ sealed interface AuthResult<out T> {
 
 /**
  * Abstraction over authentication so ViewModel and UI stay decoupled from any
- * specific provider (e.g., local development mode vs. future Firebase Auth).
+ * specific provider (e.g., local development mode vs. a future cloud auth provider).
  */
 interface AuthRepository {
     /**
